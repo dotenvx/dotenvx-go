@@ -1,6 +1,6 @@
 [![dotenvx](https://dotenvx.com/banner.png?v2)](https://dotenvx.com)
 
-*A secure dotenv*–from the creator of [`dotenv`](https://github.com/motdotla/dotenv).
+*The secure dotenv*–from the creator of [`dotenv`](https://github.com/motdotla/dotenv).
 
 * Encrypt
 * Commit
@@ -55,6 +55,15 @@ Hello World
 ```
 
 &nbsp;
+
+## File selection
+
+`Load()`, `Overload()`, and `Read()` use the shared SDK file selection:
+explicit file arguments first, then `DOTENV_FILE`, then `DOTENV_PATH`.
+The environment variables accept comma-separated file paths. Without a file
+selection, exported private-key names select matching files (for example,
+`DOTENV_PRIVATE_KEY_PRODUCTION` selects `.env.production`), falling back to `.env`.
+There is no default env-file layering convention.
 
 ## Usage
 

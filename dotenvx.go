@@ -38,7 +38,9 @@ type loadResult struct {
 	Error       string            `json:"error"`
 }
 
-// Load loads dotenv files into the process environment. It defaults to .env.
+// Load loads dotenv files into the process environment. Explicit files take
+// precedence over DOTENV_FILE and DOTENV_PATH. With no file selection, the shared
+// SDK infers files from exported private-key names, falling back to .env.
 // Existing environment variables and earlier files take precedence.
 func Load(files ...string) error {
 	return inject(files, false)
@@ -81,9 +83,6 @@ func load(files []string, overload bool) (loadResult, error) {
 	cwd, err := os.Getwd()
 	if err != nil {
 		return loadResult{}, err
-	}
-	if len(files) == 0 {
-		files = []string{".env"}
 	}
 	sources := make([]source, 0, len(files))
 	for _, file := range files {
