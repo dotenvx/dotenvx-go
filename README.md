@@ -6,29 +6,25 @@
 * Commit
 * Ship
 
-[Install](https://dotenvx.com/docs/install) · [Quickstart](https://dotenvx.com/docs/quickstart) · [Source](https://github.com/dotenvx/dotenvx-go)
+[Quickstart](#quickstart) · [API](https://pkg.go.dev/github.com/dotenvx/dotenvx-go) · [Source](https://github.com/dotenvx/dotenvx-go) · [Changelog](CHANGELOG.md)
 
 ## Quickstart
 
-Requires Go 1.22+ and a C compiler with cgo enabled. The module includes the
+Use Go 1.22 or later with cgo enabled and a C compiler. The module includes the
 native library for macOS and glibc Linux on amd64 and arm64.
+
+Create a module, install dotenvx, and add a value to `.env`.
 
 ```sh
 mkdir hello-dotenvx
 cd hello-dotenvx
 go mod init hello-dotenvx
 go get github.com/dotenvx/dotenvx-go
+echo 'HELLO=World' > .env
 ```
-
-`.env`
-
-```dotenv
-HELLO=World
-```
-
-`main.go`
 
 ```go
+// main.go
 package main
 
 import (
@@ -43,58 +39,50 @@ func main() {
 	if err := dotenvx.Load(); err != nil {
 		log.Fatal(err)
 	}
-
 	fmt.Println("Hello", os.Getenv("HELLO"))
 }
 ```
 
-```sh
-$ go run .
-⟐ injected env (1) from .env
-Hello World
-```
-
-&nbsp;
-
-## File selection
-
-`Load()`, `Overload()`, and `Read()` use the shared SDK file selection:
-explicit file arguments first, then `DOTENV_FILE`, then `DOTENV_PATH`.
-The environment variables accept comma-separated file paths. Without a file
-selection, exported private-key names select matching files (for example,
-`DOTENV_PRIVATE_KEY_PRODUCTION` selects `.env.production`), falling back to `.env`.
-There is no default env-file layering convention.
-
-## Usage
-
-*Install* dotenvx.
+Run the program. It prints `Hello World`.
 
 ```sh
-$ curl -sfS https://dotenvx.sh | sh
-◈ installed (2.38.2:/usr/local/bin/dotenvx)
+go run .
 ```
 
-*Encrypt* your secrets in `.env` files. The values become ciphertext and only your private key can unlock them.
+## Loading files
+
+| Call | Result | If a variable is set more than once |
+| --- | --- | --- |
+| `dotenvx.Load(files...)` | Sets process environment variables | The existing environment wins, then the first file |
+| `dotenvx.Overload(files...)` | Sets process environment variables | The last file wins, including over the existing environment |
+| `dotenvx.Read(files...)` | Returns a map of file values and leaves the process environment alone | The last file wins |
+
+Pass paths directly, for example `dotenvx.Load(".env.production", ".env")`.
+With the default settings, all three functions select files in this order:
+
+1. Paths passed to the function.
+2. `DOTENV_FILE`, then `DOTENV_PATH`. Each accepts a comma-separated list.
+3. Files matching exported private-key names. For example, `DOTENV_PRIVATE_KEY_PRODUCTION` selects `.env.production`.
+4. `.env` in the working directory.
+
+To opt into automatic file layering, set `DOTENV_CONVENTION` to `rails`,
+`nextjs`, or `flow`. Set `DOTENV_QUIET=true` to silence the load summary.
+
+## Loading encrypted files
+
+From the Quickstart directory, encrypt `.env` with the [dotenvx CLI](https://dotenvx.com/docs/install).
 
 ```sh
-$ dotenvx encrypt
-◈ encrypted .env (039 BCA) via .env.keys ⛉
+dotenvx encrypt
+go run .
 ```
 
-*Commit* your encrypted `.env` files with your code. It's safe. Now you can securely share secrets through git.
+The program still prints `Hello World`. With the default CLI installation,
+the SDK finds the new private key in `.env.keys` next to `.env`.
 
-```sh
-$ git add .env
-$ git commit -m "encrypt .env"
-```
-
-*Ship* your code and secrets together. Dotenvx uses your private key to decrypt and inject your secrets just-in-time to your code.
-
-```sh
-$ go run .
-⟐ injected env (2) from .env (039 BCA) via .env.keys ⛉
-Hello World
-```
+Commit the encrypted `.env` file and keep `.env.keys` out of Git.
+On your deployment platform, set `DOTENV_PRIVATE_KEY` to the matching private
+key in your secret settings. The same `Load()` call decrypts the file at runtime.
 
 &nbsp;
 
