@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add built-in ML-KEM-768/AES-256-GCM envelope support through the shared primitives and SDK, including Base64 public keys and private seeds.
+
 ## 1.1.6 (2026-11-30)
 
 - Document installation, file selection, and loading encrypted files.
